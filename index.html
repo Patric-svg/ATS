@@ -1,0 +1,237 @@
+<!-- Move Footprint / Order Flow to bottom -->
+
+								<!-- Move Footprint / Order Flow directly below trade form -->
+								<div class="row g-4 mt-2">
+									<div class="col-12 col-md-6 offset-md-6">
+										<div class="card shadow-sm mb-4">
+											<div class="card-body">
+												<h2 class="card-title">Footprint / Order Flow</h2>
+																<button id="toggle-footprint-btn" class="btn btn-outline-primary btn-sm mb-2" type="button">Hide Footprint Chart</button>
+																<div id="footprint-placeholder" class="mb-3">
+																	<div class="mb-2">
+																		<label for="footprint-symbol" style="font-weight:500;">Symbol:</label>
+																		<select id="footprint-symbol" class="form-select" style="width:auto;display:inline-block;">
+																			<option value="BTCUSDT">BTCUSDT (Crypto)</option>
+																			<option value="CHFJPY">CHFJPY (Forex)</option>
+																			<option value="USDJPY">USDJPY (Forex)</option>
+																			<option value="XAUUSD">XAUUSD (Gold)</option>
+																		</select>
+																	</div>
+																	<canvas id="footprintChart" height="350" style="width:100%;min-width:300px;max-width:100%;display:block;"></canvas>
+																	<p class="mt-2" style="font-size:0.95em;">Volume profile (footprint) chart. Use this to analyze volume at price levels and market imbalances.<br>
+																	For full TradingView features, use the main chart above or open TradingView in a new tab.</p>
+																</div>
+											</div>
+										</div>
+									</div>
+								</div>
+				<div class="row g-4">
+					<div class="col-12 col-md-6">
+						<div class="card shadow-sm mb-4">
+							<div class="card-body">
+								<h2 class="card-title">Signal & Alert Engine</h2>
+								<div id="signal-alert-list" class="mb-3">
+									<p>No signals yet.</p>
+								</div>
+								<button id="simulate-signal-btn" class="btn btn-success">Simulate Signal</button>
+							</div>
+						</div>
+					</div>
+				</div>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+</title>
+	<link rel="stylesheet" href="style.css">
+	<!-- Bootstrap CSS CDN -->
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+			<header>
+				<div style="display: flex; align-items: center; gap: 1.5rem;">
+					<div style="background: var(--secondary); color: #fff; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; box-shadow: 0 2px 8px rgba(16,185,129,0.13);">P</div>
+					<div>
+						<h1 style="margin: 0; font-size: 2rem; font-weight: 700; letter-spacing: 1px;">Patrick ATS</h1>
+						<div style="font-size: 1.1rem; font-weight: 400; color: #e0f2f1;">Welcome, Patrick 👋</div>
+					</div>
+				</div>
+						<nav style="display: flex; align-items: center; gap: 1.5rem;">
+							<ul style="list-style: none; display: flex; gap: 1.5rem; margin: 0; padding: 0; font-size: 1.1rem;">
+								<li><a href="#" style="color: #fff; text-decoration: none; font-weight: 500;">Dashboard</a></li>
+								<li><a href="#" style="color: #fff; text-decoration: none; font-weight: 500;">Strategies</a></li>
+								<li><a href="#" style="color: #fff; text-decoration: none; font-weight: 500;">Analytics</a></li>
+								<li><a href="#" style="color: #fff; text-decoration: none; font-weight: 500;">Account</a></li>
+							</ul>
+							<button id="dark-toggle" class="btn btn-sm btn-outline-light ms-3" title="Toggle dark mode" style="border-radius: 20px; padding: 0.3rem 1rem; font-size: 1rem;">
+								🌙
+							</button>
+						</nav>
+			</header>
+
+		<!-- Login Modal -->
+		<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content" style="background: rgba(255,255,255,0.85);backdrop-filter: blur(8px);">
+					<div class="modal-header">
+						<h5 class="modal-title" id="loginModalLabel">User Login</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<div class="modal-body">
+						<form id="login-form">
+							<div class="mb-3">
+								<label for="username" class="form-label">Username</label>
+								<input type="text" class="form-control" id="username" required>
+							</div>
+							<div class="mb-3">
+								<label for="password" class="form-label">Password</label>
+								<input type="password" class="form-control" id="password" required>
+							</div>
+							<button type="submit" class="btn btn-primary w-100">Login</button>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+		<main>
+			<div class="container-fluid">
+						<!-- Notification Area -->
+						<div class="row mb-3">
+							<div class="col-12">
+								<div id="notification-area" class="alert alert-info d-none" role="alert" style="background: var(--secondary); color: #fff; border: none;">
+									<!-- Notifications will appear here -->
+								</div>
+							</div>
+						</div>
+						<div class="row g-4">
+				<div class="row g-4">
+					<div class="col-12 col-md-6">
+						<div class="card shadow-sm mb-4">
+							<div class="card-body">
+								<h2 class="card-title">Notification Preferences</h2>
+								<form id="notification-form">
+									<div class="form-check mb-2">
+										<input class="form-check-input" type="checkbox" value="email" id="notifyEmail">
+										<label class="form-check-label" for="notifyEmail">Email Alerts</label>
+									</div>
+									<div class="form-check mb-2">
+										<input class="form-check-input" type="checkbox" value="sms" id="notifySMS">
+										<label class="form-check-label" for="notifySMS">SMS Alerts</label>
+									</div>
+									<div class="form-check mb-3">
+										<input class="form-check-input" type="checkbox" value="telegram" id="notifyTelegram">
+										<label class="form-check-label" for="notifyTelegram">Telegram Alerts</label>
+									</div>
+									<button type="submit" class="btn btn-primary">Save Preferences</button>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+					<div class="col-12 col-md-6">
+						<div class="card shadow-sm mb-4">
+							<div class="card-body">
+								<h2 class="card-title">Market Data</h2>
+												<div id="market-data">Loading...</div>
+												<div class="mt-3">
+													<!-- TradingView Widget BEGIN -->
+													<div class="tradingview-widget-container">
+														<div id="tradingview_chart"></div>
+													</div>
+													<script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+													<script type="text/javascript">
+														document.addEventListener('DOMContentLoaded', function() {
+															if (window.TradingView) {
+																new window.TradingView.widget({
+																	"container_id": "tradingview_chart",
+																	"width": "100%",
+																	"height": 350,
+																	"symbol": "NASDAQ:AAPL",
+																	"interval": "D",
+																	"timezone": "Etc/UTC",
+																	"theme": "light",
+																	"style": "1",
+																	"locale": "en",
+																	"toolbar_bg": "#f1f3f6",
+																	"enable_publishing": false,
+																	"allow_symbol_change": true,
+																	"hide_top_toolbar": false,
+																	"save_image": false
+																});
+															}
+														});
+													</script>
+													<!-- TradingView Widget END -->
+												</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-12 col-md-6">
+						<div class="card shadow-sm mb-4">
+							<div class="card-body">
+								<h2 class="card-title">Place Trade</h2>
+								<form id="trade-form">
+									<label for="symbol">Symbol:</label>
+									<input type="text" id="symbol" name="symbol" class="form-control mb-2" required>
+									<label for="quantity">Quantity:</label>
+									<input type="number" id="quantity" name="quantity" class="form-control mb-3" min="1" required>
+									<div class="d-flex gap-3">
+										<button type="button" id="buy-btn" class="btn btn-success flex-fill">Buy</button>
+										<button type="button" id="sell-btn" class="btn btn-danger flex-fill">Sell</button>
+									</div>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row g-4">
+					<div class="col-12 col-md-6">
+						<div class="card shadow-sm mb-4">
+							<div class="card-body">
+								<h2 class="card-title">Strategy Creation</h2>
+								<form id="strategy-form">
+									<label for="strategy-name">Strategy Name:</label>
+									<input type="text" id="strategy-name" name="strategy-name" class="form-control mb-2" required>
+									<label for="strategy-type">Type:</label>
+									<select id="strategy-type" name="strategy-type" class="form-control mb-2">
+										<option value="momentum">Momentum</option>
+										<option value="mean-reversion">Mean Reversion</option>
+										<option value="custom">Custom</option>
+									</select>
+									<label for="parameters">Parameters:</label>
+									<input type="text" id="parameters" name="parameters" class="form-control mb-3" placeholder="e.g. SMA=20, LMA=50">
+									<button type="submit" class="btn btn-primary w-100">Save Strategy</button>
+								</form>
+							</div>
+						</div>
+					</div>
+					<div class="col-12 col-md-6">
+						<div class="card shadow-sm mb-4">
+							<div class="card-body">
+								<h2 class="card-title">Analytics Dashboard</h2>
+												<div id="analytics-placeholder">
+													<canvas id="performanceChart" height="180"></canvas>
+													<p class="mt-3">Performance charts, trade history, and real-time statistics will appear here.</p>
+												</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</main>
+	<!-- Bootstrap JS Bundle (optional, for advanced features) -->
+		<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+		<!-- Chart.js CDN -->
+		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+		<script src="script.js"></script>
+		<script>
+			// Show login modal on page load
+			document.addEventListener('DOMContentLoaded', function() {
+				var loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+				loginModal.show();
+			});
+		</script>
+</body>
+</html>

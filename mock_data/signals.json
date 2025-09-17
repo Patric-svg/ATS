@@ -1,0 +1,26 @@
+[
+  {
+    "symbol": "BTCUSD",
+    "timeframe": "1h",
+    "type": "Breakout",
+    "reason": "Breakout at resistance zone",
+    "suggestion": {"entry": 28600, "limit": 28700, "sl": 28400, "tp": 29200},
+    "timestamp": "2025-09-17T12:00:00Z"
+  },
+  {
+    "symbol": "ETHUSD",
+    "timeframe": "4h",
+    "type": "Pin Bar",
+    "reason": "Pin Bar at S/R zone",
+    "suggestion": {"entry": 1800, "limit": 1810, "sl": 1780, "tp": 1850},
+    "timestamp": "2025-09-17T10:00:00Z"
+  },
+  {
+    "symbol": "BTCUSD",
+    "timeframe": "15m",
+    "type": "Bullish Engulfing",
+    "reason": "Bullish Engulfing at demand zone",
+    "suggestion": {"entry": 43000, "limit": 43100, "sl": 42800, "tp": 43500},
+    "timestamp": "2025-09-17T09:30:00Z"
+  }
+]
